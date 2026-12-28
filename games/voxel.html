@@ -1,0 +1,89 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Blok Dünyası</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:linear-gradient(#0b1020,#141c3d);color:#e8ecff;font-family:system-ui,sans-serif;
+display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:8px;padding:10px;touch-action:none;overflow:hidden}
+.bar{display:flex;gap:16px;font-weight:700;font-size:16px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+canvas{touch-action:none;max-width:100vw;max-height:64vh;border-radius:14px}
+#tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:min(96vw,520px)}
+button{font-size:15px;padding:11px 16px;border-radius:12px;border:0;background:#243059;color:#e8ecff;font-weight:800}
+button.act{background:#5ee7ff;color:#06202b}
+.sw{width:44px;height:44px;border-radius:12px;border:3px solid transparent;padding:0}
+.sw.act{border-color:#fff}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span id="mode-t">Koy</span></div>
+<canvas id="c" width="480" height="520"></canvas>
+<div id="tools">
+ <button id="mPlace" class="act">🧱 Koy</button><button id="mBreak">⛏️ Kır</button>
+ <button class="sw act" data-c="#6dffa1" style="background:#6dffa1"></button>
+ <button class="sw" data-c="#8a93b5" style="background:#8a93b5"></button>
+ <button class="sw" data-c="#b98a4d" style="background:#b98a4d"></button>
+ <button class="sw" data-c="#ffd54f" style="background:#ffd54f"></button>
+ <button class="sw" data-c="#ff5c7a" style="background:#ff5c7a"></button>
+ <button id="rs">Yeni</button>
+</div>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');
+const N=8,MAXH=7,hw=30,hh=15,bh=26;
+let h=Array.from({length:N},()=>Array(N).fill(0));
+let col=Array.from({length:N},()=>Array(N).fill('#6dffa1'));
+let cur='#6dffa1',mode='place',faces=[];
+let OX=c.width/2,OY=c.height*0.30;
+function seed(){for(let x=0;x<N;x++)for(let y=0;y<N;y++){
+ const v=Math.max(0,Math.round(2.2+Math.sin(x*0.9)*1.4+Math.cos(y*0.8)*1.4));
+ h[x][y]=v;col[x][y]=v>3?'#8a93b5':(v>1?'#6dffa1':'#ffd54f');}}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+ r=Math.min(255,r*f|0);g=Math.min(255,g*f|0);b=Math.min(255,b*f|0);return 'rgb('+r+','+g+','+b+')';}
+function draw(){
+ ctx.clearRect(0,0,c.width,c.height);
+ const sky=ctx.createLinearGradient(0,0,0,c.height);sky.addColorStop(0,'#16214a');sky.addColorStop(1,'#0d1430');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,c.width,c.height);
+ faces=[];
+ for(let s=0;s<=2*(N-1);s++){
+  for(let x=0;x<N;x++){const y=s-x;if(y<0||y>=N)continue;
+   const H=h[x][y];if(H<=0)continue;
+   const sx=OX+(x-y)*hw, sy=OY+(x+y)*hh-H*bh;
+   // sol yuz
+   ctx.beginPath();ctx.moveTo(sx-hw,sy);ctx.lineTo(sx,sy+hh);ctx.lineTo(sx,sy+hh+H*bh);ctx.lineTo(sx-hw,sy+H*bh);ctx.closePath();
+   ctx.fillStyle=shade(col[x][y],0.62);ctx.fill();
+   // sag yuz
+   ctx.beginPath();ctx.moveTo(sx+hw,sy);ctx.lineTo(sx,sy+hh);ctx.lineTo(sx,sy+hh+H*bh);ctx.lineTo(sx+hw,sy+H*bh);ctx.closePath();
+   ctx.fillStyle=shade(col[x][y],0.80);ctx.fill();
+   // blok cizgileri
+   ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1;
+   for(let k=1;k<H;k++){const yy=sy+k*bh;
+    ctx.beginPath();ctx.moveTo(sx-hw,yy);ctx.lineTo(sx,yy+hh);ctx.lineTo(sx+hw,yy);ctx.stroke();}
+   // ust yuz
+   ctx.beginPath();ctx.moveTo(sx,sy-hh);ctx.lineTo(sx+hw,sy);ctx.lineTo(sx,sy+hh);ctx.lineTo(sx-hw,sy);ctx.closePath();
+   ctx.fillStyle=shade(col[x][y],1.0);ctx.fill();
+   ctx.strokeStyle='rgba(255,255,255,.16)';ctx.stroke();
+   faces.push({x:x,y:y,pts:[[sx,sy-hh],[sx+hw,sy],[sx,sy+hh],[sx-hw,sy]]});
+  }}
+ // secili mod rengi gostergesi
+ ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(0,c.height-6,c.width,6);
+}
+function inPoly(px,py,pts){let inside=false;
+ for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+  const xi=pts[i][0],yi=pts[i][1],xj=pts[j][0],yj=pts[j][1];
+  if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside;}
+ return inside;}
+c.addEventListener('pointerdown',e=>{
+ const r=c.getBoundingClientRect();
+ const px=(e.clientX-r.left)/r.width*c.width, py=(e.clientY-r.top)/r.height*c.height;
+ for(let i=faces.length-1;i>=0;i--){const f=faces[i];
+  if(inPoly(px,py,f.pts)){
+   if(mode==='place'){if(h[f.x][f.y]<MAXH){h[f.x][f.y]++;col[f.x][f.y]=cur;}}
+   else{if(h[f.x][f.y]>0)h[f.x][f.y]--;}
+   draw();return;}}
+});
+function setMode(m){mode=m;document.getElementById('mPlace').classList.toggle('act',m==='place');
+ document.getElementById('mBreak').classList.toggle('act',m==='break');
+ document.getElementById('mode-t').textContent=m==='place'?'Koy':'Kır';}
+document.getElementById('mPlace').onclick=()=>setMode('place');
+document.getElementById('mBreak').onclick=()=>setMode('break');
+document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{cur=b.dataset.c;
+ document.querySelectorAll('.sw').forEach(x=>x.classList.remove('act'));b.classList.add('act');});
+document.getElementById('rs').onclick=()=>{h=Array.from({length:N},()=>Array(N).fill(0));
+ col=Array.from({length:N},()=>Array(N).fill(cur));seed();draw();};
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+seed();draw();
+</script></body></html>

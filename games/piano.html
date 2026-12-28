@@ -1,0 +1,28 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Piyano</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:12px;padding:12px;touch-action:none}
+.bar{display:flex;gap:18px;font-weight:700;font-size:17px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+button{font-size:16px;padding:10px 20px;border-radius:12px;border:0;background:#5ee7ff;color:#06202b;font-weight:800}
+#keys{display:flex;gap:5px;width:min(96vw,520px);height:min(52vh,320px)}
+.k{flex:1;border-radius:0 0 14px 14px;background:linear-gradient(#f2f5ff,#c9d4f0);color:#1a2142;font-weight:800;font-size:13px;
+display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;touch-action:manipulation}
+.k:active,.k.on{background:linear-gradient(#8fe7ff,#5ee7ff)}
+#msg{font-weight:800;font-size:18px;height:24px;text-align:center}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span>Dokun ve çal</span></div>
+<div id="msg"></div><div id="keys"></div><button id="mel">Melodi çal 🎵</button>
+<script>
+const N=['Do','Re','Mi','Fa','Sol','La','Si','Do2','Re2','Mi2'],F=[261.63,293.66,329.63,349.23,392,440,493.88,523.25,587.33,659.25];
+const ac=new (window.AudioContext||window.webkitAudioContext)();
+const keys=document.getElementById('keys');let els=[];
+N.forEach((n,i)=>{const d=document.createElement('div');d.className='k';d.textContent=n;
+ d.addEventListener('pointerdown',()=>{play(i);d.classList.add('on');setTimeout(()=>d.classList.remove('on'),140);});
+ keys.appendChild(d);els.push(d);});
+function play(i,dur=0.45){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=F[i];
+ o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0.0001,ac.currentTime);
+ g.gain.exponentialRampToValueAtTime(0.28,ac.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+dur);
+ o.start();o.stop(ac.currentTime+dur+0.02);}
+document.getElementById('mel').onclick=()=>{const m=[0,0,1,2,2,1,0,1,2,3,3,4];
+ m.forEach((k,i)=>setTimeout(()=>{play(k,0.4);els[k].classList.add('on');setTimeout(()=>els[k].classList.remove('on'),150);},i*320));};
+document.addEventListener('pointerdown',()=>{if(ac.state==='suspended')ac.resume();});
+</script></body></html>

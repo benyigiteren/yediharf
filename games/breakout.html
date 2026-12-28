@@ -1,0 +1,38 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Tuğla Kır</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:10px;overflow:hidden;touch-action:none}
+.bar{display:flex;gap:22px;font-weight:700;font-size:18px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+canvas{background:#0f1733;border-radius:14px;touch-action:none;max-width:94vw;max-height:74vh}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span>Skor: <span id="s">0</span></span><span>Can: <span id="l">3</span></span></div>
+<canvas id="c" width="400" height="520"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');const W=400,H=520;
+let pad={x:160,w:90},ball={x:200,y:400,vx:3.1,vy:-3.4,r:8},bricks=[],score=0,lives=3,dead=false,tx=160;
+c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*W;});
+c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*W;if(dead)reset();});
+function build(){bricks=[];const cols=6,rows=5;const bw=(W-40)/cols;
+for(let r=0;r<rows;r++)for(let i=0;i<cols;i++)bricks.push({x:20+i*bw,y:50+r*26,w:bw-6,h:18,alive:true,c:['#ff5c7a','#ffd54f','#5ee7ff','#b388ff','#6dffa1'][r]});}
+function reset(){build();score=0;lives=3;dead=false;ball={x:200,y:400,vx:3.1,vy:-3.4,r:8};document.getElementById('s').textContent=0;document.getElementById('l').textContent=3;}
+function loop(){
+ pad.x+=(tx-pad.w/2-pad.x)*0.25;pad.x=Math.max(0,Math.min(W-pad.w,pad.x));
+ if(!dead){
+  ball.x+=ball.vx;ball.y+=ball.vy;
+  if(ball.x<8||ball.x>W-8)ball.vx*=-1;
+  if(ball.y<8)ball.vy*=-1;
+  if(ball.y+8>H-30&&ball.x>pad.x&&ball.x<pad.x+pad.w){ball.vy=-Math.abs(ball.vy);ball.vx=((ball.x-(pad.x+pad.w/2))/pad.w)*6;}
+  bricks.forEach(b=>{if(!b.alive)return;
+   if(ball.x>b.x-4&&ball.x<b.x+b.w+4&&ball.y>b.y-4&&ball.y<b.y+b.h+4){b.alive=false;ball.vy*=-1;score+=10;document.getElementById('s').textContent=score;}});
+  if(ball.y>H){lives--;document.getElementById('l').textContent=lives;if(lives<=0)dead=true;else ball={x:200,y:400,vx:3.1,vy:-3.4,r:8};}
+  if(bricks.every(b=>!b.alive)){dead=true;deadWin=true;}
+ }
+ x.fillStyle='#0f1733';x.fillRect(0,0,W,H);
+ bricks.forEach(b=>{if(b.alive){x.fillStyle=b.c;x.beginPath();x.roundRect(b.x,b.y,b.w,b.h,4);x.fill();}});
+ x.fillStyle='#b388ff';x.beginPath();x.roundRect(pad.x,H-28,pad.w,12,6);x.fill();
+ x.fillStyle='#fff';x.beginPath();x.arc(ball.x,ball.y,8,0,7);x.fill();
+ if(dead){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.textAlign='center';
+  x.font='bold 26px system-ui';x.fillText(deadWin?'Kazandın! 🎉':'Oyun bitti',W/2,H/2-10);x.font='17px system-ui';
+  x.fillText('Skor: '+score,W/2,H/2+20);x.fillText('Dokun → tekrar',W/2,H/2+52);}
+ requestAnimationFrame(loop);}
+let deadWin=false;build();requestAnimationFrame(loop);
+</script></body></html>

@@ -1,0 +1,30 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>XOX</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:14px;padding:14px;touch-action:none}
+.bar{display:flex;gap:18px;font-weight:700;font-size:17px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+button{font-size:16px;padding:11px 22px;border-radius:12px;border:0;background:#5ee7ff;color:#06202b;font-weight:800}
+#g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(90vw,390px)}
+.c{aspect-ratio:1;border-radius:16px;background:#243059;display:flex;align-items:center;justify-content:center;font-size:clamp(40px,13vw,70px);font-weight:800}
+.c.x{color:#5ee7ff}.c.o{color:#ff5c7a}
+#msg{font-weight:800;font-size:20px;height:26px}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span>Sen: X · Bilgisayar: O</span></div>
+<div id="msg"></div><div id="g"></div><button id="rs">Yeniden</button>
+<script>
+const W=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let b,over;const g=document.getElementById('g');
+function init(){b=Array(9).fill('');over=false;document.getElementById('msg').textContent='';g.innerHTML='';
+ b.forEach((_,i)=>{const d=document.createElement('div');d.className='c';d.onclick=()=>play(i,d);g.appendChild(d);});}
+function win(p){return W.some(l=>l.every(i=>b[i]===p));}
+function full(){return b.every(v=>v);}
+function play(i,d){if(over||b[i])return;b[i]='X';d.textContent='X';d.classList.add('x');
+ if(win('X')){over=true;document.getElementById('msg').textContent='🎉 Kazandın!';return;}
+ if(full()){over=true;document.getElementById('msg').textContent='Berabere';return;}
+ ai();}
+function ai(){const c=best('O')??best('X')??free();if(c==null)return;b[c]='O';const d=g.children[c];d.textContent='O';d.classList.add('o');
+ if(win('O')){over=true;document.getElementById('msg').textContent='😅 Bilgisayar kazandı';return;}
+ if(full()){over=true;document.getElementById('msg').textContent='Berabere';}}
+function best(p){for(const l of W){const v=l.map(i=>b[i]);if(v.filter(x=>x===p).length===2&&v.includes(''))return l[v.indexOf('')];}return null;}
+function free(){const e=b.map((v,i)=>v?null:i).filter(v=>v!==null);return e.length?e[Math.random()*e.length|0]:null;}
+document.getElementById('rs').onclick=init;init();
+</script></body></html>

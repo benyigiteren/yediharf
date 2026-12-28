@@ -1,0 +1,51 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Sudoku</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:12px;padding:12px;touch-action:none}
+.bar{display:flex;gap:18px;font-weight:700;font-size:17px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+button{font-size:16px;padding:10px 20px;border-radius:12px;border:0;background:#5ee7ff;color:#06202b;font-weight:800}
+#g{display:grid;grid-template-columns:repeat(9,1fr);width:min(94vw,430px);gap:2px;background:#3a4a86;padding:3px;border-radius:12px}
+.c{aspect-ratio:1;background:#16203f;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(15px,4.6vw,24px);color:#8ea3d6}
+.c.fixed{color:#e8ecff;background:#1a2749}
+.c.sel{outline:3px solid #5ee7ff;outline-offset:-3px}
+.c.bad{color:#ff5c7a}
+#pad{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;width:min(94vw,430px)}
+#pad button{padding:12px 0;font-size:17px;background:#243059;color:#e8ecff}
+#pad button:active{background:#3a4a86}
+#msg{height:24px;font-weight:800}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span id="msg"></span></div>
+<div id="g"></div><div id="pad"></div><button id="rs">Yeni oyun</button>
+<script>
+const g=document.getElementById('g'),pad=document.getElementById('pad');
+let sol,cur,given,sel=null,els=[];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function make(){
+ const bs=(r,c)=>(r*3+Math.floor(r/3)+c)%9;
+ let rows=[0,1,2,3,4,5,6,7,8],bands=[[0,1,2],[3,4,5],[6,7,8]].map(b=>b.slice());shuffle(bands);rows=[].concat(...bands);
+ let cols=[0,1,2,3,4,5,6,7,8],stacks=[[0,1,2],[3,4,5],[6,7,8]].map(b=>b.slice());shuffle(stacks);cols=[].concat(...stacks);
+ let nums=shuffle([1,2,3,4,5,6,7,8,9]);
+ sol=Array.from({length:9},(_,r)=>Array.from({length:9},(_,c)=>nums[bs(rows[r],cols[c])]));
+ cur=sol.map(r=>[...r]);
+ let holes=45;while(holes>0){const r=Math.random()*9|0,c=Math.random()*9|0;if(cur[r][c]){cur[r][c]=0;holes--;}}
+ given=cur.map(r=>r.map(v=>v!==0));
+}
+function conflict(r,c,v){for(let i=0;i<9;i++){if(i!==c&&cur[r][i]===v)return true;if(i!==r&&cur[i][c]===v)return true;}
+ const br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++){const rr=br+i,cc=bc+j;if((rr!==r||cc!==c)&&cur[rr][cc]===v)return true;}
+ return false;}
+function draw(){g.innerHTML='';els=[];
+ for(let r=0;r<9;r++){els.push([]);for(let c=0;c<9;c++){
+  const d=document.createElement('div');const v=cur[r][c];
+  d.className='c'+(given[r][c]?' fixed':'')+(v&&!given[r][c]&&conflict(r,c,v)?' bad':'');
+  d.textContent=v||'';d.onclick=()=>{sel=[r,c];draw();};g.appendChild(d);els[r].push(d);}}
+ if(sel)els[sel[0]][sel[1]].classList.add('sel');}
+function put(v){if(!sel)return;const r=sel[0],c=sel[1];if(given[r][c])return;
+ cur[r][c]=v;draw();
+ if(cur.every(row=>row.every(x=>x))){const ok=cur.every((row,r)=>row.every((v2,c)=>!conflict(r,c,v2)));
+  document.getElementById('msg').textContent=ok?'🎉 Çözdün!':'❌ Bir yerde hata var';}}
+for(let n=1;n<=9;n++){const b=document.createElement('button');b.textContent=n;b.onclick=()=>put(n);pad.appendChild(b);}
+const be=document.createElement('button');be.textContent='⌫';
+be.onclick=()=>{if(sel&&!given[sel[0]][sel[1]]){cur[sel[0]][sel[1]]=0;draw();}};pad.appendChild(be);
+document.getElementById('rs').onclick=()=>{document.getElementById('msg').textContent='';sel=null;make();draw();};
+make();draw();
+</script></body></html>

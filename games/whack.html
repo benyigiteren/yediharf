@@ -1,0 +1,29 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Köstebek</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:14px;padding:14px;touch-action:none}
+.bar{display:flex;gap:18px;font-weight:700;font-size:17px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+button{font-size:16px;padding:11px 22px;border-radius:12px;border:0;background:#5ee7ff;color:#06202b;font-weight:800}
+#g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(90vw,400px)}
+.h{aspect-ratio:1;border-radius:50%;background:#1a2142;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,10vw,52px)}
+.h.up{background:#243059}
+#msg{font-weight:800;font-size:20px;height:26px;text-align:center}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span>Süre: <span id="t">30</span></span><span>Skor: <span id="s">0</span></span></div>
+<div id="msg"></div><div id="g"></div><button id="rs">Başlat</button>
+<script>
+const g=document.getElementById('g');let score=0,time=30,run=false,timer=null,pops=[];
+for(let i=0;i<9;i++){const d=document.createElement('div');d.className='h';d.onclick=()=>hit(i,d);g.appendChild(d);}
+function hit(i,d){if(!run||!d.classList.contains('up'))return;d.classList.remove('up');d.textContent='';
+ score++;document.getElementById('s').textContent=score;}
+function pop(){if(!run)return;const i=Math.random()*9|0,d=g.children[i];if(d.classList.contains('up'))return;
+ d.classList.add('up');d.textContent='🐹';
+ setTimeout(()=>{d.classList.remove('up');d.textContent='';},Math.max(600,1400-time*20));}
+function start(){score=0;time=30;run=true;document.getElementById('s').textContent=0;document.getElementById('t').textContent=30;
+ document.getElementById('msg').textContent='';
+ clearInterval(timer);timer=setInterval(()=>{time--;document.getElementById('t').textContent=time;
+  if(time<=0){run=false;clearInterval(timer);pops.forEach(clearInterval);pops=[];
+   [...g.children].forEach(c=>{c.classList.remove('up');c.textContent='';});
+   document.getElementById('msg').textContent='⏰ Bitti! Skor: '+score;}},1000);
+ pops.forEach(clearInterval);pops=[];const p=setInterval(pop,650);pops.push(p);}
+document.getElementById('rs').onclick=start;
+</script></body></html>

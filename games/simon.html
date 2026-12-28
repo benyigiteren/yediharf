@@ -1,0 +1,30 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Simon</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:14px;padding:14px;touch-action:none}
+.bar{display:flex;gap:18px;font-weight:700;font-size:17px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+button{font-size:16px;padding:11px 22px;border-radius:12px;border:0;background:#5ee7ff;color:#06202b;font-weight:800}
+#g{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:min(90vw,400px)}
+.p{aspect-ratio:1;border-radius:22px;opacity:.55;transition:opacity .1s,transform .1s;cursor:pointer}
+.p.on{opacity:1;transform:scale(1.03)}
+.p0{background:#6dffa1}.p1{background:#ff5c7a}.p2{background:#5ee7ff}.p3{background:#ffd54f}
+#msg{font-weight:800;font-size:20px;height:26px;text-align:center}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span>Seviye: <span id="l">1</span></span><span>En iyi: <span id="b">0</span></span></div>
+<div id="msg">Başlamak için dokun</div><div id="g"></div>
+<script>
+const g=document.getElementById('g');let seq=[],idx=0,playing=false,level=0,turn=false;
+let best=+(localStorage.getItem('yhsimon')||0);document.getElementById('b').textContent=best;
+for(let i=0;i<4;i++){const d=document.createElement('div');d.className='p p'+i;d.onclick=()=>tap(i);g.appendChild(d);}
+function flash(i,ms=420){const el=g.children[i];el.classList.add('on');setTimeout(()=>el.classList.remove('on'),ms);}
+function next(){level++;document.getElementById('l').textContent=level;seq.push(Math.random()*4|0);show();}
+function show(){playing=true;turn=false;document.getElementById('msg').textContent='İzle...';idx=0;
+ seq.forEach((v,i)=>setTimeout(()=>flash(v),500+i*560));
+ setTimeout(()=>{playing=false;turn=true;document.getElementById('msg').textContent='Senin sıran';},500+seq.length*560);}
+function tap(i){if(playing)return;
+ if(!turn){level=0;seq=[];document.getElementById('msg').textContent='İzle...';setTimeout(next,300);return;}
+ flash(i,220);
+ if(seq[idx]!==i){document.getElementById('msg').textContent='❌ Yanlış! Seviye: '+(level-1);
+  if(level-1>best){best=level-1;localStorage.setItem('yhsimon',best);document.getElementById('b').textContent=best;}
+  turn=false;setTimeout(()=>{seq=[];level=0;document.getElementById('l').textContent=1;document.getElementById('msg').textContent='Tekrar için dokun';},900);return;}
+ idx++;if(idx>=seq.length){turn=false;document.getElementById('msg').textContent='✅ Doğru!';setTimeout(next,800);}}
+</script></body></html>

@@ -1,0 +1,44 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Tetris</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:8px;overflow:hidden;touch-action:none}
+.bar{display:flex;gap:18px;font-weight:700;font-size:17px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+canvas{background:#0f1733;border-radius:12px;touch-action:none;max-height:60vh}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(94vw,360px)}
+button{font-size:26px;padding:14px 0;border-radius:14px;border:0;background:#243059;color:#e8ecff;font-weight:800;touch-action:manipulation}
+button:active{background:#3a4a86}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span>Skor: <span id="s">0</span></span></div>
+<canvas id="c" width="240" height="480"></canvas>
+<div id="pad"><button id="l">◀</button><button id="r">▶</button><button id="d">▼</button><button id="rot">⟳</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),CW=24,COLS=10,ROWS=20;
+const SH=[ [[1,1,1,1]], [[1,1],[1,1]], [[0,1,0],[1,1,1]], [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]], [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]] ];
+const CL=['#5ee7ff','#ffd54f','#b388ff','#5c9dff','#ffa04d','#6dffa1','#ff5c7a'];
+let g=Array.from({length:ROWS},()=>Array(COLS).fill(0)),piece=null,score=0,drop=0,dead=false;
+function newp(){const i=Math.random()*SH.length|0;piece={s:SH[i].map(r=>[...r]),c:i+1,x:(COLS-SH[i][0].length>>1),y:0};if(hit(piece.x,piece.y,piece.s)){dead=true;}}
+function hit(px,py,s){for(let y=0;y<s.length;y++)for(let i=0;i<s[y].length;i++){if(!s[y][i])continue;const nx=px+i,ny=py+y;
+ if(nx<0||nx>=COLS||ny>=ROWS||(ny>=0&&g[ny][nx]))return true;}return false;}
+function merge(){piece.s.forEach((r,y)=>r.forEach((v,i)=>{if(v&&piece.y+y>=0)g[piece.y+y][piece.x+i]=piece.c;}));
+ let cl=0;g.forEach((r,y)=>{if(r.every(v=>v)){g.splice(y,1);g.unshift(Array(COLS).fill(0));cl++;}});
+ if(cl){score+=cl*cl*100;document.getElementById('s').textContent=score;}newp();}
+function rot(){const s=piece.s,t=s[0].map((_,i)=>s.map(r=>r[i]).reverse());if(!hit(piece.x,piece.y,t))piece.s=t;}
+function move(d){if(!hit(piece.x+d,piece.y,piece.s))piece.x+=d;}
+function down(){if(!hit(piece.x,piece.y+1,piece.s))piece.y++;else merge();}
+function draw(){x.fillStyle='#0f1733';x.fillRect(0,0,c.width,c.height);
+ for(let y=0;y<ROWS;y++)for(let i=0;i<COLS;i++){if(g[y][i]){x.fillStyle=CL[g[y][i]-1];x.fillRect(i*CW+1,y*CW+1,CW-2,CW-2);}}
+ if(piece&&!dead)piece.s.forEach((r,y)=>r.forEach((v,i)=>{if(v){x.fillStyle=CL[piece.c-1];x.fillRect((piece.x+i)*CW+1,(piece.y+y)*CW+1,CW-2,CW-2);}}));
+ if(dead){x.fillStyle='rgba(0,0,0,.7)';x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.textAlign='center';
+  x.font='bold 22px system-ui';x.fillText('Oyun bitti',c.width/2,c.height/2);x.font='15px system-ui';x.fillText('Skor: '+score,c.width/2,c.height/2+28);
+  x.fillText('Dokun → tekrar',c.width/2,c.height/2+56);}}
+let acc=0,last=0;
+function loop(t){if(!last)last=t;const dt=t-last;last=t;
+ if(!dead){acc+=dt;const sp=Math.max(120,600-score/10);if(acc>sp){acc=0;down();}}
+ draw();requestAnimationFrame(loop);}
+document.getElementById('l').onclick=()=>!dead&&move(-1);
+document.getElementById('r').onclick=()=>!dead&&move(1);
+document.getElementById('d').onclick=()=>!dead&&down();
+document.getElementById('rot').onclick=()=>!dead&&rot();
+c.addEventListener('pointerdown',()=>{if(dead){g=Array.from({length:ROWS},()=>Array(COLS).fill(0));score=0;dead=false;document.getElementById('s').textContent=0;newp();}});
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+newp();requestAnimationFrame(loop);
+</script></body></html>

@@ -1,0 +1,33 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Flappy</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:10px;overflow:hidden;touch-action:none}
+.bar{display:flex;gap:22px;font-weight:700;font-size:18px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+canvas{background:#1b2a5e;border-radius:14px;touch-action:none;max-width:94vw;max-height:74vh}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span>Skor: <span id="s">0</span></span></div>
+<canvas id="c" width="400" height="560"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let y=280,vy=0,pipes=[],score=0,dead=false,started=false,W=400,H=560,gap=150,spd=2.4;
+c.addEventListener('pointerdown',()=>{if(dead){reset();return;}started=true;vy=-6.6;});
+function reset(){y=280;vy=0;pipes=[];score=0;dead=false;started=false;sp=0;document.getElementById('s').textContent=0;}
+let sp=0;
+function spawn(){const top=60+Math.random()*(H-gap-160);pipes.push({x:W,top:top,passed:false});}
+function loop(){sp+=spd;if(sp>70){sp=0;spawn();}
+if(started&&!dead){vy+=0.42;y+=vy;if(y>H-24||y<10)dead=true;}
+pipes.forEach(p=>{if(started&&!dead)p.x-=spd;
+if(!p.passed&&p.x+56<70){p.passed=true;score++;document.getElementById('s').textContent=score;}
+if(p.x<70+22&&p.x+56>70-22&&(y-22<p.top||y+22>p.top+gap))dead=true;});
+pipes=pipes.filter(p=>p.x>-60);
+x.fillStyle='#1b2a5e';x.fillRect(0,0,W,H);
+x.fillStyle='#2e7d5b';pipes.forEach(p=>{x.fillRect(p.x,0,56,p.top);x.fillRect(p.x,p.top+gap,56,H-p.top-gap);
+x.fillStyle='#256b4c';x.fillRect(p.x-4,p.top-22,64,22);x.fillRect(p.x-4,p.top+gap,64,22);x.fillStyle='#2e7d5b';});
+x.fillStyle='#ffd54f';x.beginPath();x.arc(70,y,22,0,7);x.fill();
+x.fillStyle='#222';x.beginPath();x.arc(78,y-6,4,0,7);x.fill();
+if(!started){x.fillStyle='#fff';x.textAlign='center';x.font='bold 22px system-ui';x.fillText('Dokun ve başla',W/2,H/2);}
+if(dead){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.textAlign='center';
+x.font='bold 30px system-ui';x.fillText('Oyun bitti!',W/2,H/2-16);x.font='17px system-ui';x.fillText('Skor: '+score,W/2,H/2+18);
+x.fillText('Dokun → tekrar',W/2,H/2+52);}
+requestAnimationFrame(loop);}
+spawn();spawn();requestAnimationFrame(loop);
+</script></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Hafıza</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:14px;padding:14px;touch-action:none}
+.bar{display:flex;gap:18px;font-weight:700;font-size:17px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+button{font-size:16px;padding:11px 22px;border-radius:12px;border:0;background:#5ee7ff;color:#06202b;font-weight:800}
+#g{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:min(92vw,420px)}
+.c{aspect-ratio:1;border-radius:14px;background:#243059;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,7vw,40px);cursor:pointer;transition:transform .12s}
+.c.open{background:#3a4a86}.c.done{background:#1f6b46}
+#msg{font-weight:800;font-size:19px;height:24px}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span>Hamle: <span id="m">0</span></span></div>
+<div id="msg"></div><div id="g"></div><button id="rs">Yeniden</button>
+<script>
+const E=['🍎','🍇','🍋','🍉','⚽','🎈','🚀','🐶'];let cards=[],first=null,lock=false,moves=0,found=0;
+const g=document.getElementById('g');
+function init(){cards=[...E,...E].sort(()=>Math.random()-.5);first=null;lock=false;moves=0;found=0;
+ document.getElementById('m').textContent=0;document.getElementById('msg').textContent='';g.innerHTML='';
+ cards.forEach((e,i)=>{const d=document.createElement('div');d.className='c';d.dataset.e=e;d.onclick=()=>tap(i,d);g.appendChild(d);});}
+function tap(i,d){if(lock||d.classList.contains('open')||d.classList.contains('done'))return;
+ d.classList.add('open');d.textContent=cards[i];
+ if(first===null){first={i,d};return;}
+ moves++;document.getElementById('m').textContent=moves;
+ if(cards[first.i]===cards[i]){d.classList.add('done');first.d.classList.add('done');first=null;found++;
+  if(found===8){document.getElementById('msg').textContent='🎉 Bitirdin! '+moves+' hamle';}
+ }else{lock=true;const f=first;first=null;setTimeout(()=>{f.d.classList.remove('open');f.d.textContent='';d.classList.remove('open');d.textContent='';lock=false;},700);}}
+document.getElementById('rs').onclick=init;init();
+</script></body></html>

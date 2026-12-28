@@ -1,0 +1,31 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>4'lü Bağla</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:14px;padding:14px;touch-action:none}
+.bar{display:flex;gap:18px;font-weight:700;font-size:17px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+button{font-size:16px;padding:11px 22px;border-radius:12px;border:0;background:#5ee7ff;color:#06202b;font-weight:800}
+#g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:min(94vw,440px);background:#16203f;padding:8px;border-radius:16px}
+.cell{aspect-ratio:1;border-radius:50%;background:#0b1020}
+.cell.a{background:#ff5c7a}.cell.b{background:#5ee7ff}
+#msg{font-weight:800;font-size:20px;height:26px}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span>Sen kırmızı · Bilgisayar mavi</span></div>
+<div id="msg"></div><div id="g"></div><button id="rs">Yeniden</button>
+<script>
+const R=6,C=7;let b,over,els;
+const g=document.getElementById('g');
+function init(){b=Array.from({length:R},()=>Array(C).fill(0));over=false;document.getElementById('msg').textContent='';
+ g.innerHTML='';els=[];for(let r=0;r<R;r++){els.push([]);for(let c=0;c<C;c++){const d=document.createElement('div');d.className='cell';
+ d.onclick=()=>drop(c);g.appendChild(d);els[r].push(d);}}}
+function drop(c,p){if(over)return;let r=-1;for(let i=R-1;i>=0;i--)if(!b[i][c]){r=i;break;}
+ if(r<0)return;b[r][c]=p||1;paint();if(check(p||1)){over=true;document.getElementById('msg').textContent=(p||1)===1?'🎉 Kazandın!':'😅 Bilgisayar kazandı';return;}
+ if(!p){setTimeout(ai,220);}}
+function paint(){for(let r=0;r<R;r++)for(let c=0;c<C;c++){els[r][c].className='cell'+(b[r][c]===1?' a':b[r][c]===2?' b':'');}}
+function check(p){for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+ for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let k=0;while(k<4){const nr=r+dr*k,nc=c+dc*k;
+  if(nr<0||nc<0||nr>=R||nc>=C||b[nr][nc]!==p)break;k++;}if(k===4)return true;}return false;}}
+function ai(){let c=find(2);if(c==null)c=find(1);let free=[];for(let i=0;i<C;i++)if(!b[0][i])free.push(i);
+ if(c==null){if(!free.length)return;c=free[Math.random()*free.length|0];}drop(c,2);}
+function find(p){for(let c=0;c<C;c++){let r=-1;for(let i=R-1;i>=0;i--)if(!b[i][c]){r=i;break;}
+ if(r<0)continue;b[r][c]=p;const w=check(p);b[r][c]=0;if(w)return c;}return null;}
+document.getElementById('rs').onclick=init;init();
+</script></body></html>

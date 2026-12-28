@@ -1,0 +1,38 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Zıpla</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:10px;overflow:hidden;touch-action:none}
+.bar{display:flex;gap:22px;font-weight:700;font-size:18px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+canvas{background:#101a3a;border-radius:14px;touch-action:none;max-width:94vw;max-height:74vh}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span>Yükseklik: <span id="s">0</span></span></div>
+<canvas id="c" width="400" height="600"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=400,H=600;
+let px=200,py=0,vy=0,plats=[],cam=0,best=0,dead=false,tx=200;
+function reset(){px=200;py=0;vy=0;cam=-300;best=0;dead=false;plats=[{x:160,y:0,w:90}];
+ for(let i=1;i<10;i++)plats.push({x:Math.random()*(W-90),y:-i*85-30,w:90});}
+c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*W;});
+c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*W;if(dead)reset();});
+function loop(){
+ if(!dead){
+  px+=(tx-px)*0.2;px=Math.max(20,Math.min(W-20,px));
+  vy+=0.40;py+=vy;
+  plats.forEach(p=>{if(vy>0&&px>p.x-18&&px<p.x+p.w+18&&py>p.y-6&&py<p.y+18)vy=-12;});
+  cam=Math.min(cam,py-300);
+  best=Math.max(best,Math.round(-cam/10));document.getElementById('s').textContent=best;
+  let top=Math.min(...plats.map(p=>p.y));
+  while(top>cam-200){const ny=top-85-Math.random()*35;plats.push({x:Math.random()*(W-90),y:ny,w:90});top=ny;}
+  plats=plats.filter(p=>p.y<cam+H+150);
+  if(py-cam>H+40)dead=true;
+ }else{py+=4;}
+ x.fillStyle='#101a3a';x.fillRect(0,0,W,H);
+ plats.forEach(p=>{const y=p.y-cam;if(y>-20&&y<H+20){x.fillStyle='#5ee7ff';x.beginPath();x.roundRect(p.x,y,p.w,14,7);x.fill();}});
+ const sy=py-cam;
+ x.fillStyle='#ffd54f';x.beginPath();x.arc(px,sy,18,0,7);x.fill();
+ x.fillStyle='#222';x.beginPath();x.arc(px-6,sy-4,3,0,7);x.arc(px+6,sy-4,3,0,7);x.fill();
+ if(dead){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.textAlign='center';
+  x.font='bold 26px system-ui';x.fillText('Düştün!',W/2,H/2-10);x.font='17px system-ui';
+  x.fillText('Yükseklik: '+best,W/2,H/2+20);x.fillText('Dokun → tekrar',W/2,H/2+52);}
+ requestAnimationFrame(loop);}
+reset();requestAnimationFrame(loop);
+</script></body></html>

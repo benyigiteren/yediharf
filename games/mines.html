@@ -1,0 +1,43 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Mayın Tarlası</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:12px;touch-action:none}
+.bar{display:flex;gap:18px;font-weight:700;font-size:17px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+#g{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;width:min(94vw,430px)}
+.cell{aspect-ratio:1;border-radius:8px;background:#243059;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(14px,4.2vw,22px);color:#e8ecff}
+.cell.open{background:#16203f}
+.cell.flag{background:#3a2b5e}
+.cell.mine{background:#a1203c}
+.n1{color:#5ee7ff}.n2{color:#6dffa1}.n3{color:#ffd54f}.n4{color:#ffa04d}.n5{color:#ff5c7a}.n6{color:#b388ff}
+#msg{font-size:19px;font-weight:800;height:26px}
+button{font-size:16px;padding:10px 22px;border-radius:12px;border:0;background:#5ee7ff;color:#06202b;font-weight:800}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span>Mayın: <span id="m">10</span></span><span>Bayrak: <span id="f">0</span></span></div>
+<div id="msg"></div><div id="g"></div><button id="rs">Yeniden</button>
+<script>
+const N=9,MINES=10;let b=[],opened=0,flags=0,over=false,el=[];
+const g=document.getElementById('g');
+function idx(r,c){return r*N+c;}
+function build(){b=Array.from({length:N*N},(_,i)=>({mine:false,open:false,flag:false,n:0}));
+ let placed=0;while(placed<MINES){const i=Math.random()*N*N|0;if(!b[i].mine){b[i].mine=true;placed++;}}
+ b.forEach((c,i)=>{if(c.mine)return;let n=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const r=(i/N|0)+dr,cc=(i%N)+dc;
+  if(r<0||cc<0||r>=N||cc>=N)continue;if(b[idx(r,cc)].mine)n++;}c.n=n;});
+ opened=0;flags=0;over=false;document.getElementById('f').textContent=0;document.getElementById('msg').textContent='';
+ g.innerHTML='';el=[];for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='cell';g.appendChild(d);el.push(d);
+  let timer=null,long=false;
+  d.addEventListener('pointerdown',()=>{long=false;timer=setTimeout(()=>{long=true;toggleFlag(i);},380);});
+  d.addEventListener('pointerup',()=>{clearTimeout(timer);if(!long)reveal(i);});
+  d.addEventListener('pointerleave',()=>clearTimeout(timer));
+ }}
+function toggleFlag(i){if(over||b[i].open)return;b[i].flag=!b[i].flag;flags+=b[i].flag?1:-1;document.getElementById('f').textContent=flags;render();}
+function reveal(i){if(over||b[i].open||b[i].flag)return;const c=b[i];
+ if(c.mine){c.open=true;render();lose();return;}
+ c.open=true;opened++;
+ if(c.n===0){const r=i/N|0,cc=i%N;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const nr=r+dr,nc=cc+dc;
+  if(nr<0||nc<0||nr>=N||nc>=N)continue;const ni=idx(nr,nc);if(!b[ni].open&&!b[ni].flag)reveal(ni);}}
+ render();if(opened===N*N-MINES)win();}
+function render(){b.forEach((c,i)=>{const d=el[i];d.className='cell'+(c.open?' open':'')+(c.flag&&!c.open?' flag':'')+(c.open&&c.mine?' mine':'');
+ d.textContent=c.open?(c.mine?'💣':(c.n||'')):(c.flag?'🚩':'');if(c.open&&c.n)d.className+=' n'+c.n;});}
+function lose(){over=true;b.forEach((c,i)=>{if(c.mine&&!c.flag){el[i].textContent='💣';el[i].className='cell mine';}});document.getElementById('msg').textContent='💥 Mayına bastın!';}
+function win(){over=true;document.getElementById('msg').textContent='🎉 Temizledin!';}
+document.getElementById('rs').onclick=build;build();
+</script></body></html>

@@ -1,0 +1,31 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Pong</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b1020;color:#e8ecff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:10px;overflow:hidden;touch-action:none}
+.bar{display:flex;gap:22px;font-weight:700;font-size:18px;align-items:center}.bar a{color:#5ee7ff;text-decoration:none;font-size:15px;font-weight:500}
+canvas{background:#0f1733;border-radius:14px;touch-action:none;max-width:94vw;max-height:74vh}</style></head><body>
+<div class="bar"><a href="../index.html">← Menü</a><span>Sen: <span id="a">0</span></span><span>Rakip: <span id="b">0</span></span></div>
+<canvas id="c" width="400" height="560"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=400,H=560;
+let me=H/2-50,ai=H/2-50,ph=100,pw=14,ball={x:200,y:280,vx:4,vy:2.4,r:8},sa=0,sb=0,tx=H/2;
+c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();tx=(e.clientY-r.top)/r.height*H;});
+c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();tx=(e.clientY-r.top)/r.height*H;});
+function reset(dir){ball={x:200,y:280,vx:dir*4.2,vy:(Math.random()*2+1.5)*(Math.random()<.5?-1:1),r:8};}
+function loop(){
+ me+=(tx-ph/2-me)*0.3;me=Math.max(0,Math.min(H-ph,me));
+ ai+=((ball.y-ph/2)-ai)*0.075;ai=Math.max(0,Math.min(H-ph,ai));
+ ball.x+=ball.vx;ball.y+=ball.vy;
+ if(ball.y<8||ball.y>H-8)ball.vy*=-1;
+ if(ball.x<24&&ball.y>me&&ball.y<me+ph){ball.vx=Math.abs(ball.vx)*1.03;ball.vy+=((ball.y-(me+ph/2))/ph)*3;}
+ if(ball.x>W-24&&ball.y>ai&&ball.y<ai+ph){ball.vx=-Math.abs(ball.vx)*1.03;ball.vy+=((ball.y-(ai+ph/2))/ph)*3;}
+ if(ball.x<0){sb++;document.getElementById('b').textContent=sb;reset(1);}
+ if(ball.x>W){sa++;document.getElementById('a').textContent=sa;reset(-1);}
+ x.fillStyle='#0f1733';x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<H;i+=28)x.fillRect(W/2-2,i,4,16);
+ x.fillStyle='#5ee7ff';x.beginPath();x.roundRect(8,me,pw,ph,7);x.fill();
+ x.fillStyle='#ff5c7a';x.beginPath();x.roundRect(W-8-pw,ai,pw,ph,7);x.fill();
+ x.fillStyle='#fff';x.beginPath();x.arc(ball.x,ball.y,8,0,7);x.fill();
+ requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script></body></html>
